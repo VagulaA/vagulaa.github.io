@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Corporate · Crédito</title>
-<meta name="claude:search" content="Relatório interativo em vermelho no estilo Power BI para o segmento de grandes empresas, com três páginas: carteira e relacionamento comercial, análise de balanços e estruturação de crédito e risco. Tem filtro de empresa, cartões de indicadores, cascata do resultado, cronograma de dívida, composição de garantias e alertas de covenants. Usa empresas e números fictícios para portfólio.">
+<meta name="claude:search" content="Relatório simples em vermelho no estilo Power BI para o segmento de grandes empresas, com três páginas: carteira, balanços e crédito. Tem filtros de empresa e regional, cartões de indicadores, gráficos de barras, linha e pizza e tabelas. Usa empresas e números fictícios para portfólio.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: relatório de estagiário caprichado — corporativo, vermelho, direto.
@@ -77,29 +77,29 @@ th{font-size:12px;color:var(--soft);font-weight:600;background:light-dark(#fafaf
 </style>
 
 <section class="page on" id="p1">
-  <div class="kp" id="k1"></div>
+  <div class="kp" id="k1" style="--n:3"></div>
   <div class="gr">
-    <div class="pn"><h2>Receita realizada vs. meta por regional</h2><p class="sub">R$ milhões no ano</p><div class="ch"><canvas id="c1a"></canvas></div></div>
-    <div class="pn"><h2>Risco vs. rentabilidade por grupo</h2><p class="sub">Rating interno (1 melhor, 8 pior) × RAROC · tamanho = carteira</p><div class="ch"><canvas id="c1b"></canvas></div></div>
-    <div class="pn w2"><h2>Matriz de cross-sell</h2><p class="sub">Produtos contratados por grupo econômico</p><div class="scroll"><table id="t1"></table></div></div>
+    <div class="pn"><h2>Carteira por regional</h2><p class="sub">R$ milhões</p><div class="ch"><canvas id="c1a"></canvas></div></div>
+    <div class="pn"><h2>Produtos mais contratados</h2><p class="sub">Quantidade de empresas por produto</p><div class="ch"><canvas id="c1b"></canvas></div></div>
+    <div class="pn w2"><h2>Empresas da carteira</h2><div class="scroll"><table id="t1"></table></div></div>
   </div>
 </section>
 
 <section class="page" id="p2">
-  <div class="kp" id="k2" style="--n:6"></div>
+  <div class="kp" id="k2" style="--n:3"></div>
   <div class="gr">
-    <div class="pn"><h2>Da receita bruta ao lucro líquido</h2><p class="sub">DRE do último exercício · R$ milhões</p><div class="ch"><canvas id="c2a"></canvas></div></div>
-    <div class="pn"><h2>EBITDA e margem EBITDA</h2><p class="sub">Últimos 3 exercícios</p><div class="ch"><canvas id="c2b"></canvas></div></div>
-    <div class="pn w2"><h2>Balanço patrimonial · análise vertical e horizontal</h2><p class="sub">R$ milhões · AV sobre o ativo total · AH sobre o exercício anterior</p><div class="scroll"><table id="t2"></table></div></div>
+    <div class="pn"><h2>Receita líquida e lucro líquido por ano</h2><p class="sub">R$ milhões</p><div class="ch"><canvas id="c2a"></canvas></div></div>
+    <div class="pn"><h2>Margem EBITDA por ano</h2><p class="sub">%</p><div class="ch"><canvas id="c2b"></canvas></div></div>
+    <div class="pn w2"><h2>Resumo da DRE</h2><p class="sub">R$ milhões</p><div class="scroll"><table id="t2"></table></div></div>
   </div>
 </section>
 
 <section class="page" id="p3">
-  <div class="kp" id="k3"></div>
+  <div class="kp" id="k3" style="--n:3"></div>
   <div class="gr">
-    <div class="pn w2"><h2>Cronograma de amortização vs. geração de caixa</h2><p class="sub">R$ milhões por ano · dívida de curto e longo prazo × caixa operacional projetado</p><div class="ch"><canvas id="c3a"></canvas></div></div>
-    <div class="pn"><h2>Composição das garantias</h2><p class="sub">Participação no valor total das garantias</p><div class="ch"><canvas id="c3b"></canvas></div></div>
-    <div class="pn"><h2>Covenants financeiros</h2><p class="sub">Alerta em vermelho quando o limite contratual é quebrado</p><div class="alerts" id="al"></div><p class="sub" style="margin-top:12px" id="rec"></p></div>
+    <div class="pn"><h2>Garantias oferecidas</h2><p class="sub">Participação no valor total</p><div class="ch"><canvas id="c3b"></canvas></div></div>
+    <div class="pn"><h2>Limite aprovado x utilizado</h2><p class="sub">R$ milhões por empresa</p><div class="ch"><canvas id="c3a"></canvas></div></div>
+    <div class="pn w2"><h2>Propostas de crédito</h2><div class="scroll"><table id="t3"></table></div></div>
   </div>
 </section>
 </div>
@@ -159,36 +159,28 @@ function draw(){
  $('#fe').closest('div').style.opacity=S.p==='p1'?.45:1;$('#fr').closest('div').style.opacity=S.p==='p1'?1:.45;
  if(S.p==='p1'){
   const L=E.filter(e=>S.r==='all'||e.r==S.r);
-  const cart=L.reduce((s,e)=>s+e.cart,0),mfb=L.reduce((s,e)=>s+e.cart*(.032+e.rt*.0025),0),serv=L.reduce((s,e)=>s+e.cart*.011*e.prod.reduce((a,b)=>a+b,0)/3,0),sw=L.length?L.reduce((s,e)=>s+e.sw*e.cart,0)/cart:0;
-  $('#k1').style.removeProperty('--n');
-  kp('#k1',[['Volume total da carteira',bi(cart),'▲ 7,8% vs. 2024','up'],['Margem financeira bruta',mi(mfb),'▲ 5,2% vs. 2024','up'],['Receita de serviços',mi(serv),'tarifas, câmbio e mercado de capitais'],['Share of wallet',pc(sw),'participação na dívida total dos grupos']]);
-  const real=REG.map((r,i)=>E.filter(e=>e.r===i).reduce((s,e)=>s+e.cart*.06,0)),meta=REG.map((r,i)=>[60,22,38,25,20][i]);
-  mk('c1a',{type:'bar',data:{labels:REG,datasets:[{label:'Realizado',data:real,backgroundColor:REG.map((r,i)=>S.r==='all'||S.r==i?'#c8102e':'#c8102e55'),borderRadius:3},{label:'Meta',data:meta,backgroundColor:dk()?'#6b5a5c':'#9ca3af',borderRadius:3}]},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:sc},plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${mi(c.parsed.y)}`,afterBody:it=>{const i=it[0].dataIndex;return 'Atingimento: '+pc(real[i]/meta[i],0)}}}}}});
-  mk('c1b',{type:'bubble',data:{datasets:E.map((e,i)=>({label:e.n,data:[{x:e.rt,y:+(9+e.mg*40-e.rt*1.6).toFixed(1),r:Math.sqrt(e.cart)/2.4}],backgroundColor:(S.r==='all'||S.r==e.r)?['#c8102e','#e04a5f','#7f1d1d','#f2a3ae','#4b5563','#9ca3af','#991b1b'][i]+'cc':'#9ca3af44'}))},options:{maintainAspectRatio:false,scales:{x:{...sc,min:0,max:8,title:{display:true,text:'Rating interno'}},y:{...sc,title:{display:true,text:'RAROC (%)'}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: rating ${c.raw.x}, RAROC ${c.raw.y.toLocaleString('pt-BR')}%`}}}}});
-  $('#t1').innerHTML=`<thead><tr><th>Grupo econômico</th>${PROD.map(p=>`<th style="text-align:center">${p}</th>`).join('')}<th>Produtos</th></tr></thead><tbody>${L.map(e=>`<tr><td>${esc(e.n)}</td>${e.prod.map(v=>`<td style="text-align:center">${v?'<span class="ck">✓</span>':'<span class="nk"></span>'}</td>`).join('')}<td><b>${e.prod.reduce((a,b)=>a+b,0)}/6</b></td></tr>`).join('')}</tbody>`;
+  const cart=L.reduce((s,e)=>s+e.cart,0),rec=L.reduce((s,e)=>s+e.cart*.06,0);
+  kp('#k1',[['Carteira total',bi(cart)],['Empresas',String(L.length)],['Receita no ano',mi(rec)]]);
+  mk('c1a',{type:'bar',data:{labels:REG,datasets:[{label:'Carteira',data:REG.map((r,i)=>E.filter(e=>e.r===i).reduce((s,e)=>s+e.cart,0)),backgroundColor:REG.map((r,i)=>S.r==='all'||S.r==i?'#c8102e':'#c8102e55')}]},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:sc},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+mi(c.parsed.y)}}}}});
+  const cnt=PROD.map((p,k)=>L.filter(e=>e.prod[k]).length);
+  mk('c1b',{type:'bar',data:{labels:PROD,datasets:[{data:cnt,backgroundColor:'#c8102e'}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{...sc,ticks:{precision:0}},y:{grid:{display:false}}},plugins:{legend:{display:false}}}});
+  $('#t1').innerHTML=`<thead><tr><th>Empresa</th><th style="text-align:left">Regional</th><th>Carteira (R$ mi)</th><th>Rating</th></tr></thead><tbody>${L.map(e=>`<tr><td>${esc(e.n)}</td><td style="text-align:left">${REG[e.r]}</td><td>${e.cart.toLocaleString('pt-BR')}</td><td>${e.rt}</td></tr>`).join('')}</tbody>`;
  }
- const e=E[S.e],d=dre(e),b=bal(e,d),a=d[2],p=d[1],bb=b[2];
+ const e=E[S.e],d=dre(e),a=d[2];
  if(S.p==='p2'){
-  const vr=(c,q)=>{const t=c/q-1;return `<span class="${t>=0?'up':'dn'}">${t>=0?'▲':'▼'} ${pc(Math.abs(t))}</span>`};
-  kp('#k2',[['Receita líquida',bi(a.rl),vr(a.rl,p.rl)+' vs. 2024'],['EBITDA',mi(a.ebitda),vr(a.ebitda,p.ebitda)+' vs. 2024'],['Margem EBITDA',pc(a.ebitda/a.rl),''],['Lucro líquido',mi(a.ll),vr(a.ll,p.ll)+' vs. 2024'],['Liquidez corrente',x(bb.ac/bb.pc,2).replace('x',''),bb.ac/bb.pc>=1.2?'<span class="up">acima de 1,2</span>':'<span class="dn">abaixo de 1,2</span>'],['Endividamento geral',pc((bb.pc+bb.pnc)/bb.at),'passivo total / ativo']]);
-  const steps=[['Receita bruta',a.rb],['Deduções',-a.ded],['CPV',-a.cpv],['Despesas operac.',-a.desp],['D&A',-a.da],['Resultado financ.',-a.juros],['IR/CSLL',-a.ir]];
-  let acc=0;const fl=[],col=[];steps.forEach(([n,v],i)=>{if(i===0){fl.push([0,v]);acc=v;col.push('#4b5563')}else{fl.push([acc,acc+v]);acc+=v;col.push('#e04a5f')}});fl.push([0,acc]);col.push('#c8102e');
-  mk('c2a',{type:'bar',data:{labels:[...steps.map(s=>s[0]),'Lucro líquido'],datasets:[{data:fl,backgroundColor:col,borderRadius:2}]},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false},ticks:{maxRotation:40,minRotation:0,autoSkip:false,font:{size:11}}},y:sc},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const[v0,v1]=c.raw;return ' '+mi(v1-v0)}}}}}});
-  mk('c2b',{data:{labels:d.map(r=>r.y),datasets:[{type:'bar',label:'EBITDA (R$ mi)',data:d.map(r=>r.ebitda),backgroundColor:'#c8102e',borderRadius:3,yAxisID:'y'},{type:'line',label:'Margem EBITDA',data:d.map(r=>r.ebitda/r.rl*100),borderColor:dk()?'#f3e9ea':'#1f2937',backgroundColor:dk()?'#f3e9ea':'#1f2937',tension:.3,yAxisID:'y1'}]},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{...sc,beginAtZero:true},y1:{position:'right',grid:{display:false},ticks:{callback:v=>v.toFixed(1).replace('.',',')+'%'}}},plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>c.datasetIndex?` Margem: ${c.parsed.y.toFixed(1).replace('.',',')}%`:' EBITDA: '+mi(c.parsed.y)}}}}});
-  const rows=[['Ativo circulante','ac'],['  Caixa e equivalentes','cx'],['  Contas a receber','rec'],['  Estoques','est'],['Ativo não circulante','anc'],['Ativo total','at'],['Passivo circulante','pc'],['Passivo não circulante','pnc'],['Patrimônio líquido','pl']];
-  $('#t2').innerHTML=`<thead><tr><th>Conta</th>${b.map(r=>`<th>${r.y}</th>`).join('')}<th>AV 2025</th><th>AH 25/24</th></tr></thead><tbody>${rows.map(([n,k])=>{const ah=b[2][k]/b[1][k]-1;return `<tr style="${k==='at'?'font-weight:700':''}"><td>${n.replace(/^  /,'&nbsp;&nbsp;&nbsp;')}</td>${b.map(r=>`<td>${r[k].toLocaleString('pt-BR',{maximumFractionDigits:0})}</td>`).join('')}<td>${pc(b[2][k]/b[2].at)}</td><td class="${ah>=0?'up':'dn'}">${ah>=0?'+':''}${pc(ah)}</td></tr>`}).join('')}</tbody>`;
+  kp('#k2',[['Receita líquida',bi(a.rl)],['EBITDA',mi(a.ebitda)],['Lucro líquido',mi(a.ll)]]);
+  mk('c2a',{type:'bar',data:{labels:d.map(r=>r.y),datasets:[{label:'Receita líquida',data:d.map(r=>r.rl),backgroundColor:'#c8102e'},{label:'Lucro líquido',data:d.map(r=>r.ll),backgroundColor:'#9ca3af'}]},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:sc},plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${mi(c.parsed.y)}`}}}}});
+  mk('c2b',{type:'line',data:{labels:d.map(r=>r.y),datasets:[{label:'Margem EBITDA',data:d.map(r=>+(r.ebitda/r.rl*100).toFixed(1)),borderColor:'#c8102e',backgroundColor:'#c8102e'}]},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{...sc,ticks:{callback:v=>v.toFixed(1).replace('.',',')+'%'}}},plugins:{legend:{display:false}}}});
+  const rows=[['Receita líquida','rl'],['Custos (CPV)','cpv'],['Lucro bruto','lb'],['EBITDA','ebitda'],['Lucro líquido','ll']];
+  $('#t2').innerHTML=`<thead><tr><th>Conta</th>${d.map(r=>`<th>${r.y}</th>`).join('')}</tr></thead><tbody>${rows.map(([n,k])=>`<tr><td>${n}</td>${d.map(r=>`<td>${r[k].toLocaleString('pt-BR',{maximumFractionDigits:0})}</td>`).join('')}</tr>`).join('')}</tbody>`;
  }
  if(S.p==='p3'){
-  const dl=a.dl,lev=dl/a.ebitda,cob=a.ebitda/a.juros,lim=e.cart*1.35,tom=e.cart,gar=e.cart*(1.05+(.4-e.rt*.05));
-  kp('#k3',[['Dívida líquida / EBITDA',x(lev),lev<=3?'<span class="up">dentro do limite de 3,0x</span>':'<span class="dn">acima do limite de 3,0x</span>'],['Cobertura de juros',x(cob),'EBITDA / despesa financeira'],['Limite tomado',pc(tom/lim,0),`${mi(tom)} de ${mi(lim)} aprovados`],['Cobertura de garantias',pc(gar/tom,0),'valor das garantias / saldo tomado']]);
-  const yrs=[2026,2027,2028,2029,2030],cp=yrs.map((y,i)=>i===0?dl*.28:0),lp=yrs.map((y,i)=>i===0?0:dl*[0,.24,.22,.16,.10][i]),cx=yrs.map((y,i)=>a.ebitda*(.48+i*.03)*Math.pow(1+e.g,i+1));
-  mk('c3a',{data:{labels:yrs,datasets:[{type:'bar',label:'Curto prazo',data:cp,backgroundColor:'#c8102e',stack:'d'},{type:'bar',label:'Longo prazo',data:lp,backgroundColor:'#f2a3ae',stack:'d'},{type:'line',label:'Geração de caixa projetada',data:cx,borderColor:dk()?'#f3e9ea':'#1f2937',backgroundColor:dk()?'#f3e9ea':'#1f2937',tension:.3,borderDash:[6,4]}]},options:{maintainAspectRatio:false,scales:{x:{stacked:true,grid:{display:false}},y:{...sc,stacked:true,beginAtZero:true}},plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{mode:'index',intersect:false,callbacks:{label:c=>` ${c.dataset.label}: ${mi(c.parsed.y)}`}}}}});
+  const uso=q=>.55+((q.rt*7+q.cart)%35)/100,lim=e.cart/uso(e),lev=a.dl/a.ebitda;
+  kp('#k3',[['Limite aprovado',mi(lim)],['Limite utilizado',mi(e.cart)],['Dívida líquida / EBITDA',x(lev)]]);
   const g=[.38,.24,.22,.16].map((v,i)=>v+((e.rt+i)%3-1)*.03);
-  mk('c3b',{type:'doughnut',data:{labels:['Recebíveis','Imóveis','Alienação fiduciária','Aval'],datasets:[{data:g,backgroundColor:['#c8102e','#7f1d1d','#e04a5f','#9ca3af'],borderColor:dk()?'#1f1416':'#fff',borderWidth:3}]},options:{maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>` ${c.label}: ${pc(c.parsed/g.reduce((s,v)=>s+v,0),0)}`}}}}});
-  const cv=[['Dív. líquida / EBITDA',x(lev),'máx. 3,0x',lev<=3],['Cobertura de juros',x(cob),'mín. 2,0x',cob>=2],['Liquidez corrente',(bb.ac/bb.pc).toFixed(2).replace('.',','),'mín. 1,2',bb.ac/bb.pc>=1.2]];
-  $('#al').innerHTML=cv.map(([n,v,l,ok])=>`<div class="al ${ok?'':'br'}"><b>${n}</b><strong>${v}</strong><span class="${ok?'up':'dn'}">${ok?'✓ Dentro':'⚠ Quebra'} · ${l}</span></div>`).join('');
-  const br=cv.filter(c=>!c[3]).length;
-  $('#rec').textContent=br?`Atenção: ${br} covenant(s) fora do limite. Recomenda-se reforço de garantias ou waiver antes do comitê.`:'Todos os covenants dentro dos limites contratuais. Proposta apta para defesa em comitê.';
+  mk('c3b',{type:'pie',data:{labels:['Recebíveis','Imóveis','Alienação fiduciária','Aval'],datasets:[{data:g,backgroundColor:['#c8102e','#7f1d1d','#e04a5f','#9ca3af'],borderColor:dk()?'#1f1416':'#fff',borderWidth:2}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>` ${c.label}: ${pc(c.parsed/g.reduce((s,v)=>s+v,0),0)}`}}}}});
+  mk('c3a',{type:'bar',data:{labels:E.map(q=>q.n.split(' ')[0]),datasets:[{label:'Aprovado',data:E.map(q=>q.cart/uso(q)),backgroundColor:'#9ca3af'},{label:'Utilizado',data:E.map(q=>q.cart),backgroundColor:E.map((q,i)=>i===S.e?'#c8102e':'#e04a5f')}]},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:sc},plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${mi(c.parsed.y)}`}}}}});
+  $('#t3').innerHTML=`<thead><tr><th>Empresa</th><th>Rating</th><th>Limite (R$ mi)</th><th>Utilizado</th><th>Status</th></tr></thead><tbody>${E.map((q,i)=>{const lv=dre(q)[2];const r=lv.dl/lv.ebitda;const st=r<=3&&q.rt<=5?'Aprovada':'Em análise';return `<tr style="${i===S.e?'font-weight:700':''}"><td>${esc(q.n)}</td><td>${q.rt}</td><td>${(q.cart/uso(q)).toLocaleString('pt-BR',{maximumFractionDigits:0})}</td><td>${pc(uso(q),0)}</td><td style="color:${st==='Aprovada'?'var(--ok)':'var(--bad)'};font-weight:600">${st}</td></tr>`}).join('')}</tbody>`;
  }
 }
 if(window.Chart){draw();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,200)});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}
