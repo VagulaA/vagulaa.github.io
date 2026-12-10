@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Análise de Garantias</title>
+<meta name="claude:search" content="Relatório interativo no estilo Power BI sobre a carteira de garantias de crédito, com veículos, imóveis e máquinas e equipamentos. Tem filtros de tipo, região e período, cartões de indicadores com variação mensal e anual, gráfico histórico, composição, ranking por região e matriz com variações. Usa dados fictícios para fins de portfólio.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: relatório gerencial de banco — sóbrio, denso, legível em segundos.
+   IDEA: uma página de relatório do Power BI: faixa de filtros, cartões, visuais em grade.
+   PICTURE: gráfico histórico de valor garantido por tipo, largo, logo abaixo dos cartões.
+   COLOUR and TYPE: branco, tinta #0b1220, azul #2563eb, viridis para as séries; noite #0a1020. Space Grotesk + Inter.
+   LAYOUT: cabeçalho, filtros, 4 cartões, histórico + composição, região + matriz. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0a1020);--pn:light-dark(#fff,#0e1630);--ink:light-dark(#0b1220,#e8eefc);--soft:light-dark(#566079,#a3afc8);--line:light-dark(#e2e7f2,#1e2a48);--b:#2563eb;--up:light-dark(#0f8a5f,#4ad295);--dn:light-dark(#c2410c,#ff8a5c);--c1:#3b528b;--c2:#21918c;--c3:#5ec962}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",sans-serif;margin:0;line-height:1.1}
+.wrap{max-width:1320px;margin:0 auto;padding:clamp(14px,2.5vw,28px)}
+.pn{background:var(--pn);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.pn h2{font-size:15px;font-weight:600;font-family:Inter,sans-serif;margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.hd{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.hd h1{font-size:clamp(26px,3.4vw,38px)}
+.hd p{margin:6px 0 0;color:var(--soft);max-width:70ch}
+.badge{font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;background:light-dark(#fff4e5,#2a1d08);color:light-dark(#8a4b00,#ffc46b);border:1px solid light-dark(#ffd9a3,#5a3d10);white-space:nowrap}
+</style>
+<header class="hd">
+  <div><h1>Análise da carteira de garantias</h1><p>Valor garantido, contratos, LTV e garantias em execução por tipo de bem e região, com histórico mensal e variações.</p></div>
+  <span class="badge">Dados fictícios · recriação para portfólio</span>
+</header>
+
+<style>
+.fl{display:flex;gap:18px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+.fl label{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--pn);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
+.seg button i{width:10px;height:10px;border-radius:3px}
+.seg button[aria-pressed=true]{border-color:var(--b);background:light-dark(#eef3ff,#132150)}
+select{min-height:40px;font:500 16px Inter,sans-serif;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--pn);color:var(--ink)}
+</style>
+<section class="pn fl" aria-label="Filtros">
+  <div><label>Tipo de garantia</label><div class="seg" id="ft"></div></div>
+  <div><label for="fr">Região</label><select id="fr"></select></div>
+  <div><label>Período</label><div class="seg" id="fp"></div></div>
+</section>
+
+<style>
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.k .l{font-size:13px;color:var(--soft);font-weight:500}
+.k .v{font:700 clamp(24px,2.6vw,32px) "Space Grotesk",sans-serif;margin:4px 0 6px;white-space:nowrap}
+.k .d{display:flex;gap:12px;font-size:13px;flex-wrap:wrap}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.spark{height:34px;margin-top:8px;display:block;width:100%}
+@media(max-width:900px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="kp" id="kp"></section>
+
+<style>
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.row2{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+.ch{position:relative;height:300px}
+.sub{font-size:13px;color:var(--soft);margin:-6px 0 8px}
+@media(max-width:900px){.row,.row2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="row">
+  <div class="pn"><h2>Histórico do valor garantido</h2><p class="sub">R$ milhões, fim de cada mês, por tipo de bem</p><div class="ch"><canvas id="cH"></canvas></div></div>
+  <div class="pn"><h2>Composição da carteira</h2><p class="sub">Participação no último mês do período</p><div class="ch"><canvas id="cC"></canvas></div></div>
+</section>
+
+<style>
+.rg{display:grid;gap:10px}
+.rg div{display:grid;grid-template-columns:96px minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:14px}
+.rg i{display:block;height:22px;border-radius:6px;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .6s}
+.rg b{text-align:right;font-weight:600;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td.hm{border-radius:4px}
+.scroll{overflow-x:auto}
+</style>
+<section class="row row2">
+  <div class="pn"><h2>Valor garantido por região</h2><p class="sub">R$ milhões no último mês · garantias em execução</p><div class="rg" id="rg"></div></div>
+  <div class="pn"><h2>Matriz anual por tipo</h2><p class="sub">Valor em dezembro de cada ano (R$ mi) e variação sobre o ano anterior</p><div class="scroll"><table id="mt"></table></div></div>
+</section>
+
+<style>
+.ft{font-size:13px;color:var(--soft);margin-top:6px}
+</style>
+<p class="ft">Todos os números desta página são simulados. O projeto original foi desenvolvido em Power BI durante o estágio em Business Intelligence; esta versão recria a estrutura e as análises, sem dados reais.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const TIPOS=[{n:'Veículos',c:'#3b528b',b:820,g:.010,ltv:.68},{n:'Imóveis',c:'#21918c',b:1480,g:.012,ltv:.56},{n:'Máquinas e equip.',c:'#5ec962',b:410,g:.006,ltv:.72}];
+const REG=[['Sudeste',.49],['Sul',.18],['Nordeste',.17],['Centro-Oeste',.10],['Norte',.06]];
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const N=60,M=[...Array(N)].map((_,i)=>({y:2021+Math.floor(i/12),m:i%12}));
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+/* D[t][r][i] = {v: valor R$ mi, n: contratos, e: valor em execução} */
+const D=TIPOS.map(t=>REG.map(([,sh],ri)=>{let v=t.b*sh;return M.map((p,i)=>{
+  const shock=(p.y===2022&&p.m>=3&&p.m<=8&&t.n==='Veículos')?-.012:0;
+  v*=1+t.g+shock+(rnd()-.5)*.018+Math.sin((p.m+ri)/12*6.28)*.004;
+  const avg=t.n==='Imóveis'?.38:t.n==='Veículos'?.062:.21;
+  const e=v*(.018+.012*Math.sin(i/9+ri)+(p.y===2023?.01:0)+rnd()*.004);
+  return {v,n:Math.round(v/avg),e,ltv:t.ltv+(rnd()-.5)*.03-i*.0004}})}));
+
+const S={t:new Set([0,1,2]),r:'all',p:24};
+const brl=v=>'R$ '+(v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:2})+' bi':v.toLocaleString('pt-BR',{maximumFractionDigits:0})+' mi');
+const pct=(v,d=1)=>(v>0?'+':'')+(v*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const lbl=i=>`${MES[M[i].m]}/${String(M[i].y).slice(2)}`;
+
+function agg(i,f=x=>x){let v=0,n=0,e=0,lw=0;TIPOS.forEach((_,t)=>{if(!S.t.has(t))return;REG.forEach((_,r)=>{if(S.r!=='all'&&S.r!=r)return;const d=D[t][r][i];v+=d.v;n+=d.n;e+=d.e;lw+=d.ltv*d.v})});return {v,n,e,ltv:v?lw/v:0,tk:n?v*1e6/n:0}}
+function byType(t,i){let v=0;REG.forEach((_,r)=>{if(S.r==='all'||S.r==r)v+=D[t][r][i].v});return v}
+
+$('#ft').innerHTML=TIPOS.map((t,i)=>`<button type="button" data-t="${i}" aria-pressed="true"><i style="background:${t.c}"></i>${t.n}</button>`).join('');
+$('#fr').innerHTML='<option value="all">Todas</option>'+REG.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join('');
+const PER=[[12,'12 meses'],[24,'24 meses'],[60,'Tudo (2021–2025)']];
+$('#fp').innerHTML=PER.map(([v,n])=>`<button type="button" data-p="${v}" aria-pressed="${v===S.p}">${n}</button>`).join('');
+$('#ft').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=+b.dataset.t;if(S.t.has(t)&&S.t.size>1)S.t.delete(t);else S.t.add(t);b.setAttribute('aria-pressed',S.t.has(t));draw()});
+$('#fr').addEventListener('change',e=>{S.r=e.target.value;draw()});
+$('#fp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.p=+b.dataset.p;document.querySelectorAll('#fp button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+
+function spark(vals,color){const W=200,H=34,mn=Math.min(...vals),mx=Math.max(...vals);const pts=vals.map((v,i)=>`${(i/(vals.length-1)*W).toFixed(1)},${(H-3-(v-mn)/((mx-mn)||1)*(H-6)).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+function delta(a,b,inv){const x=inv?a-b:a/b-1;const good=inv?x<0:x>0;const t=inv?(x>0?'+':'')+(x*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' p.p.':pct(x);return `<span class="${good?'up':'dn'}">${x>0?'▲':'▼'} ${t}</span>`}
+
+let cH,cC;
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function draw(){
+  const L=N-1,F=N-S.p,idx=[...Array(S.p)].map((_,k)=>F+k);
+  const a=agg(L),pm=agg(L-1),py=agg(L-12);
+  const ser=f=>idx.map(i=>f(agg(i)));
+  const K=[
+    ['Valor garantido',brl(a.v),a.v,pm.v,py.v,ser(x=>x.v),0],
+    ['Contratos com garantia',a.n.toLocaleString('pt-BR'),a.n,pm.n,py.n,ser(x=>x.n),0],
+    ['LTV médio',(a.ltv*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',a.ltv,pm.ltv,py.ltv,ser(x=>x.ltv),1],
+    ['Garantias em execução',((a.e/a.v)*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%',a.e/a.v,pm.e/pm.v,py.e/py.v,ser(x=>x.e/x.v),1]
+  ];
+  $('#kp').innerHTML=K.map(([l,v,c,m,y,s,inv])=>`<div class="pn k"><div class="l">${l}</div><div class="v">${v}</div><div class="d"><span>${delta(c,m,inv)} <span style="color:var(--soft)">vs mês ant.</span></span><span>${delta(c,y,inv)} <span style="color:var(--soft)">vs ano ant.</span></span></div>${spark(s,'#2563eb')}</div>`).join('');
+
+  const dk=isDark(),grid=dk?'#1e2a48':'#e2e7f2',tick=dk?'#a3afc8':'#566079',pnc=dk?'#0e1630':'#ffffff';
+  Chart.defaults.font.family='Inter, sans-serif';Chart.defaults.color=tick;
+  const ds=TIPOS.map((t,ti)=>S.t.has(ti)?{label:t.n,data:idx.map(i=>byType(ti,i)),borderColor:t.c,backgroundColor:t.c+'33',fill:true,tension:.3,pointRadius:0,borderWidth:2.5}:null).filter(Boolean);
+  if(cH)cH.destroy();
+  cH=new Chart($('#cH'),{type:'line',data:{labels:idx.map(lbl),datasets:ds},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:innerWidth<520?4:9}},y:{stacked:true,beginAtZero:true,grid:{color:grid},ticks:{callback:v=>v.toLocaleString('pt-BR')}}},plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl(c.parsed.y)}`,footer:it=>'Total: '+brl(it.reduce((s,x)=>s+x.parsed.y,0))}}}}});
+
+  const comp=TIPOS.map((t,ti)=>S.t.has(ti)?byType(ti,L):0);
+  if(cC)cC.destroy();
+  cC=new Chart($('#cC'),{type:'doughnut',data:{labels:TIPOS.map(t=>t.n),datasets:[{data:comp,backgroundColor:TIPOS.map(t=>t.c),borderColor:pnc,borderWidth:3}]},options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>{const tot=comp.reduce((a,b)=>a+b,0);return ` ${c.label}: ${brl(c.parsed)} (${(c.parsed/tot*100).toFixed(1).replace('.',',')}%)`}}}}}});
+
+  const rv=REG.map(([n],r)=>{let v=0,e=0;TIPOS.forEach((_,t)=>{if(S.t.has(t)){v+=D[t][r][L].v;e+=D[t][r][L].e}});return {n,v,e,on:S.r==='all'||S.r==r}}).sort((x,y)=>y.v-x.v);
+  const mx=rv[0].v;
+  $('#rg').innerHTML=rv.map(x=>`<div style="opacity:${x.on?1:.35}"><span>${x.n}</span><span><i style="width:${(x.v/mx*100).toFixed(1)}%"></i><small style="color:var(--soft)">${(x.e/x.v*100).toFixed(2).replace('.',',')}% em execução</small></span><b>${brl(x.v)}</b></div>`).join('');
+
+  const yrs=[2021,2022,2023,2024,2025],dez=y=>(y-2021)*12+11;
+  const rows=TIPOS.map((t,ti)=>S.t.has(ti)?[t.n,yrs.map(y=>byType(ti,dez(y)))]:null).filter(Boolean);
+  rows.push(['Total',yrs.map((_,k)=>rows.reduce((s,r)=>s+r[1][k],0))]);
+  const heat=x=>{const a=Math.min(Math.abs(x)/.2,1)*.35;return x>=0?`background:rgba(33,145,140,${a})`:`background:rgba(194,65,12,${a})`};
+  $('#mt').innerHTML=`<thead><tr><th>Tipo</th>${yrs.map(y=>`<th>${y}</th>`).join('')}<th>Var. 2025</th></tr></thead><tbody>${rows.map(([n,v],ri)=>`<tr style="${ri===rows.length-1?'font-weight:700':''}"><td>${n}</td>${v.map((x,k)=>`<td class="hm" style="${k?heat(x/v[k-1]-1):''}" title="${k?pct(x/v[k-1]-1)+' vs '+yrs[k-1]:''}">${x.toLocaleString('pt-BR',{maximumFractionDigits:0})}</td>`).join('')}<td>${pct(v[4]/v[3]-1)}</td></tr>`).join('')}</tbody>`;
+}
+if(window.Chart){draw();let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(draw,200)}).observe(document.body);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}
+else $('#kp').innerHTML='<div class="pn">Não foi possível carregar os gráficos.</div>';
+}
+</script>
+</body>
+</html>
