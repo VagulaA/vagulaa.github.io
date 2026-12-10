@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRM Analytics · Demo</title>
+<meta name="claude:search" content="Dashboard de CRM Analytics em versão demonstrativa, com menu lateral, filtros por unidade de negócio e período, tabela de disparos, funil por canal, top jornadas e página de performance comparando grupo de ação e grupo de controle. Visual limpo em branco com cores por unidade. Todos os nomes e números são fictícios, para portfólio.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta interna de CRM — limpa, densa, números grandes e legíveis.
+   IDEA: a central de mensuração do time de CRM: menu de ícones, filtros no topo, tabelas e funis.
+   PICTURE: tabela por unidade com números grandes e os funis por canal logo abaixo.
+   COLOUR and TYPE: branco e cinza claro, tinta #111827; cada unidade com uma cor (azul, laranja, verde-água, rosa); noite #0f1115. Inter.
+   LAYOUT: barra lateral fixa, cabeçalho, faixa de filtros, conteúdo em cartões largos. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--bg2:light-dark(#f3f4f6,#171a21);--ink:light-dark(#111827,#eef0f4);--soft:light-dark(#6b7280,#9aa3b2);--line:light-dark(#e5e7eb,#262b36);--card:light-dark(#fff,#141821);--u1:#2563eb;--u2:#f97316;--u3:#0d9488;--u4:#db2777;--gc:#9ca3af}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.side{position:fixed;left:0;top:0;bottom:0;width:64px;border-right:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;z-index:10}
+.lg{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;font-size:10px;font-weight:700;margin-bottom:10px}
+.side button{width:44px;height:44px;border-radius:12px;border:0;background:none;color:var(--soft);display:grid;place-items:center;cursor:pointer}
+.side button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side button[aria-current=true]{background:var(--bg2);color:var(--ink)}
+.main{margin-left:64px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 32px;border-bottom:1px solid var(--line)}
+.hd h1{font-size:18px}
+.hd small{color:var(--soft);font-size:12px;text-align:right;line-height:1.5}
+.badge{font-size:11px;font-weight:600;padding:5px 10px;border-radius:99px;background:light-dark(#fef3c7,#3a2e0a);color:light-dark(#92400e,#fcd34d)}
+@media(max-width:700px){.side{display:none}.main{margin-left:0}.hd{padding:14px 16px}}
+</style>
+<nav class="side" aria-label="Menu">
+  <div class="lg">CRM</div>
+  <button data-v="vg" aria-current="true" title="Visão geral"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button>
+  <button data-v="dp" title="Disparos"><svg viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></button>
+  <button data-v="pf" title="Performance"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></button>
+</nav>
+
+<div class="main">
+<header class="hd"><h1 id="vt">Visão Geral</h1><div style="display:flex;gap:14px;align-items:center"><span class="badge">Dados fictícios · demo</span><small>Gerado em 01/12/2026<br>Dados até 30/11/2026</small></div></header>
+
+<style>
+.fl{background:var(--bg2);border-bottom:1px solid var(--line);padding:14px 32px;display:flex;gap:16px;flex-wrap:wrap;align-items:end}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:34px;padding:0 14px;border-radius:99px;border:0;font:600 13px Inter,sans-serif;color:#fff;cursor:pointer;opacity:.35;transition:opacity .2s}
+.chips button[aria-pressed=true]{opacity:1}
+.fl label{display:block;font-size:12px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.fl select{min-height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px Inter,sans-serif}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--bg)}
+.seg button{min-height:36px;padding:0 16px;border:0;background:none;color:var(--soft);font:600 13px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:700px){.fl{padding:12px 16px}}
+</style>
+<section class="fl" aria-label="Filtros">
+  <div><label>Unidades de negócio</label><div class="chips" id="bus"></div></div>
+  <div><label for="mes">Mês dos disparos</label><select id="mes"><option value="11">Novembro de 2026</option><option value="10">Outubro de 2026</option></select></div>
+  <div id="atrw" style="display:none"><label>Atribuição</label><div class="seg" id="atr"><button aria-pressed="true" data-a="last">Last touch</button><button aria-pressed="false" data-a="any">Any touch</button></div></div>
+</section>
+
+<style>
+.ct{padding:24px 32px 60px;display:grid;gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.card h2{font-size:17px;margin-bottom:4px}.sub{color:var(--soft);font-size:13px;margin:0 0 14px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--soft);font-weight:500;text-align:right;padding:10px 12px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:14px 12px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.big td{font-size:clamp(16px,1.8vw,22px);font-weight:500}
+.big td:first-child{font-size:14px;font-weight:600;border-left:3px solid var(--c)}
+.big td:first-child small{color:var(--soft);font-weight:400;font-size:11px;margin-left:8px}
+.view{display:none}.view.on{display:grid;gap:22px}
+@media(max-width:700px){.ct{padding:16px 12px 40px}.card{padding:16px}}
+</style>
+<main class="ct">
+
+<section class="view on" id="vg">
+  <div><h2 style="font-size:22px">CRM e vendas no varejo</h2><p class="sub" id="per"></p></div>
+  <div class="card" style="padding:4px 8px"><div class="scroll"><table class="big num" id="tbu"></table></div></div>
+  <p class="sub" style="margin-top:-10px">GA = grupo de ação (recebeu a comunicação). GC = grupo de controle (não recebeu). Conversão por compra até 7 dias após o disparo.</p>
+
+<style>
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fc{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 7%,transparent),transparent 45%)}
+.fc .t{display:flex;justify-content:space-between;align-items:start;border-left:3px solid var(--c);padding-left:10px;margin-bottom:12px}
+.fc .t b{font-size:15px}.fc .t small{display:block;color:var(--soft);font-size:12px}
+.fc .pct{font-size:22px;font-weight:700;text-align:right}.fc .pct small{font-weight:400}
+.fr{display:grid;grid-template-columns:80px minmax(0,1fr) 84px 120px;gap:10px;align-items:center;font-size:12px;margin:7px 0}
+.fr .bar{height:12px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,transparent);overflow:hidden}
+.fr .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c))}
+.fr .v{text-align:right;font-weight:600}.fr .p{color:var(--soft);font-size:11px;line-height:1.3}
+.fc .ft{display:flex;gap:18px;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:12px;color:var(--soft)}
+.fc .ft b{color:var(--ink)}
+@media(max-width:900px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.fr{grid-template-columns:70px minmax(0,1fr) 70px}.fr .p{display:none}}
+</style>
+  <div class="card"><h2>Funil por unidade</h2><p class="sub">Todos os canais</p>
+    <div class="seg" id="can" style="margin-bottom:14px"></div>
+    <div class="fgrid" id="fun"></div>
+  </div>
+
+<style>
+.top .row{margin:12px 0}.top .row div{display:flex;justify-content:space-between;font-weight:600;font-size:14px}
+.top .row small{display:block;color:var(--soft);font-size:12px;font-weight:400}
+.top .row i{display:block;height:9px;border-radius:99px;margin-top:5px;background:var(--c);transition:width .6s}
+</style>
+  <div class="card top"><h2>Top 10 jornadas</h2><p class="sub">Por envios no mês</p><div id="top"></div></div>
+</section>
+
+<section class="view" id="dp">
+  <div class="card"><h2>Resumo de disparos e conversão por jornada</h2><p class="sub" id="dpsub"></p>
+    <div class="scroll"><table class="num" id="tdp"></table></div></div>
+</section>
+
+<style>
+.kg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.kg div{padding:14px 12px;text-align:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kg small{display:block;color:var(--soft);font-size:12px}.kg b{display:block;font-size:22px;margin:4px 0}.kg span{font-size:11px;color:var(--soft)}
+.verdict{border-radius:14px;padding:14px 18px;border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));font-size:14px}
+.ch{position:relative;height:280px}
+.pg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))}.pg2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="pf">
+  <div class="kg num" id="kpf"></div>
+  <div class="verdict" id="ver"></div>
+  <div class="pg2">
+    <div class="card"><h2>Funil da campanha</h2><p class="sub">Unidade selecionada · mês</p><div id="ffun"></div></div>
+    <div class="card"><h2>Impactados × grupo de controle</h2><p class="sub">Taxa de conversão, receita por cliente e ticket médio</p><div class="ch"><canvas id="cgc"></canvas></div></div>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n0=v=>Math.round(v).toLocaleString('pt-BR');
+const pc=(v,d=2)=>(v*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const brl=v=>v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':'R$ '+(v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:0})+' mil';
+/* unidades fictícias */
+const BU=[{n:'Loja',c:'#2563eb',env:4.8e6,ch:3},{n:'Cartão',c:'#f97316',env:1.9e6,ch:4},{n:'Conta Digital',c:'#0d9488',env:4.1e5,ch:4},{n:'Marketplace',c:'#db2777',env:2.6e5,ch:3}];
+const CAN=['Todos','E-mail','WhatsApp','Push','SMS'],CS=[1,.52,.21,.17,.10];
+const JOR=['Ofertas da semana','Volta às aulas','Black Friday moda','Aniversário do cliente','Recompra eletro','Carrinho abandonado','Cashback no cartão','Boas-vindas app','Reativação de inativos','Fim de semana casa','Liquida inverno','Pré-aprovado limite','Primeira compra online','Clube de vantagens'];
+const S={bu:new Set([0,1,2,3]),mes:11,can:0,atr:'last',v:'vg'};
+let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+function met(i){const b=BU[i],m=S.mes===11?1:.86,c=CS[S.can];sd=1000+i*7919+S.mes*131+S.can*17;R();R();R();const env=b.env*m*c*(.94+R()*.12),rec=env*(.965+R()*.025),ab=rec*(.08+R()*.06),cl=ab*(.015+R()*.02),ga=rec*(.92+R()*.04),gc=rec-ga,cv=ga*(.012+R()*.03)*(S.atr==='any'?1.35:1),vd=cv*(140+R()*120);return{env,rec,ab,cl,ga,gc,cv,vd,bo:env*(.015+R()*.03),oo:rec*(.0005+R()*.001)}}
+$('#bus').innerHTML=BU.map((b,i)=>`<button type="button" style="background:${b.c}" aria-pressed="true" data-i="${i}">${b.n}</button>`).join('');
+$('#bus').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(S.bu.has(i)&&S.bu.size>1)S.bu.delete(i);else S.bu.add(i);b.setAttribute('aria-pressed',S.bu.has(i));draw()});
+$('#mes').addEventListener('change',e=>{S.mes=+e.target.value;draw()});
+$('#can').innerHTML=CAN.map((c,i)=>`<button type="button" aria-pressed="${i===0}" data-i="${i}">${c}</button>`).join('');
+$('#can').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.can=+b.dataset.i;document.querySelectorAll('#can button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+$('#atr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.atr=b.dataset.a;document.querySelectorAll('#atr button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+const VT={vg:'Visão Geral',dp:'Disparos',pf:'Performance'};
+document.querySelector('.side').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;S.v=b.dataset.v;document.querySelectorAll('.side button').forEach(x=>x.setAttribute('aria-current',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===S.v));$('#vt').textContent=VT[S.v];$('#atrw').style.display=S.v==='pf'?'block':'none';draw()});
+let ch;
+function draw(){
+ const mesN=S.mes===11?'novembro':'outubro',L=[...S.bu].sort();
+ $('#per').textContent=`Disparos · 01 a ${S.mes===11?30:31} de ${mesN} de 2026`;
+ if(S.v==='vg'){
+  const sc=S.can;S.can=0;const M=L.map(met);S.can=sc;
+  $('#tbu').innerHTML=`<thead><tr><th>Unidade</th><th>Envios</th><th>Recebidos</th><th>Abertos</th><th>Cliques</th><th>GA</th><th>% GA</th><th>GC</th><th>% GC</th><th>Conversões GA</th><th>Vendas GA</th></tr></thead><tbody>${L.map((i,k)=>{const m=M[k];return `<tr style="--c:${BU[i].c}"><td>${BU[i].n}<small>${BU[i].ch} canais</small></td><td>${n0(m.env)}</td><td>${n0(m.rec)}</td><td>${n0(m.ab)}</td><td>${n0(m.cl)}</td><td>${n0(m.ga)}</td><td>${pc(m.ga/m.rec)}</td><td>${n0(m.gc)}</td><td>${pc(m.gc/m.rec)}</td><td>${n0(m.cv)}</td><td>${brl(m.vd)}</td></tr>`}).join('')}</tbody>`;
+  $('#fun').innerHTML=L.map(i=>{const m=met(i),c=BU[i].c,w=v=>Math.max(1.5,v/m.env*100).toFixed(1);return `<div class="fc" style="--c:${c}"><div class="t"><div><b>${BU[i].n}</b><small>${CAN[S.can]==='Todos'?'Todos os canais':CAN[S.can]}</small></div><div class="pct">${pc(m.rec/m.env)}<small style="display:block;font-size:12px;color:var(--soft)">entregues</small></div></div>
+   ${[['Enviados',m.env,'mensagens'],['Entregues',m.rec,pc(m.rec/m.env)+' dos enviados'],['Aberturas',m.ab,pc(m.ab/m.rec)+' das entregues'],['Cliques',m.cl,pc(m.cl/m.ab)+' dos abertos']].map(([l,v,p])=>`<div class="fr"><span>${l}</span><div class="bar"><i style="width:${w(v)}%"></i></div><span class="v num">${n0(v)}</span><span class="p">${p}</span></div>`).join('')}
+   <div class="ft"><span>Bounces <b class="num">${n0(m.bo)}</b> ${pc(m.bo/m.env)}</span><span>Opt-outs <b class="num">${n0(m.oo)}</b> ${pc(m.oo/m.rec)}</span></div></div>`}).join('');
+  sd=7000+S.mes*3;R();R();const J=JOR.map((j,k)=>({j,b:k%5===1?1:k%7===3?2:k%9===4?3:0,v:(1.25e6-k*82000)*(.8+R()*.3)*(S.mes===11?1:.85)})).filter(x=>S.bu.has(x.b)).sort((a,b)=>b.v-a.v).slice(0,10);
+  const mx=J[0]?J[0].v:1;
+  $('#top').innerHTML=J.map(x=>`<div class="row" style="--c:${BU[x.b].c}"><div><span>${esc(x.j)}<small>${BU[x.b].n}</small></span><span class="num">${n0(x.v)}</span></div><i style="width:${(x.v/mx*100).toFixed(1)}%"></i></div>`).join('');
+ }
+ if(S.v==='dp'){
+  sd=9000+S.mes*5;R();R();const J=JOR.map((j,k)=>{const b=k%5===1?1:k%7===3?2:k%9===4?3:0,env=(1.25e6-k*82000)*(.8+R()*.3),rec=env*(.97+R()*.02),ab=rec*(.06+R()*.1),cl=ab*(.01+R()*.03),cv=rec*.93*(.005+R()*.03);return{j,b,env,rec,ab,cl,cv,mec:['Compra na loja','Compra online','Ativação do cartão','Compra na loja'][k%4]}}).filter(x=>S.bu.has(x.b));
+  $('#dpsub').textContent=`${J.length} jornadas · ${mesN} de 2026 · last touch`;
+  $('#tdp').innerHTML=`<thead><tr><th>Jornada</th><th style="text-align:left">Mecânica</th><th>Disparos</th><th>Entrega</th><th>Abertos</th><th>Clicados</th><th>Conversão GA</th></tr></thead><tbody>${J.map(x=>`<tr><td><b>${esc(x.j)}</b><br><small style="color:var(--soft)"><span style="color:${BU[x.b].c}">●</span> ${BU[x.b].n}</small></td><td style="text-align:left">${x.mec}</td><td>${n0(x.env)}</td><td>${pc(x.rec/x.env)}</td><td>${n0(x.ab)}<br><small style="color:var(--soft)">${pc(x.ab/x.rec)}</small></td><td>${n0(x.cl)}<br><small style="color:var(--soft)">${pc(x.cl/x.ab)}</small></td><td>${n0(x.cv)}<br><small style="color:var(--soft)">${pc(x.cv/(x.rec*.93))}</small></td></tr>`).join('')}</tbody>`;
+ }
+ if(S.v==='pf'){
+  const i=L[0],c=BU[i].c,sc=S.can;S.can=0;const m=met(i);S.can=sc;
+  const tGA=m.cv/m.ga,tGC=tGA*(S.atr==='any'?.82:.88),lift=tGA/tGC-1,rGA=m.vd/m.ga,rGC=rGA*.9,tkGA=m.vd/m.cv,tkGC=tkGA*.97,inc=(rGA-rGC)*m.ga;
+  $('#kpf').innerHTML=[['Enviados',n0(m.env),'mensagens'],['Entregues',n0(m.rec),pc(m.rec/m.env)+' dos enviados'],['Aberturas',n0(m.ab),pc(m.ab/m.rec)+' das entregues'],['Cliques',n0(m.cl),pc(m.cl/m.ab)+' dos abertos'],['Conversões',n0(m.cv),pc(tGA)+' dos impactados'],['Lift vs. GC',(lift>0?'+':'')+pc(lift,1),'conversão GA ÷ GC'],['Receita GA',brl(m.vd),''],['Receita incremental',brl(inc),'(receita/cliente GA − GC) × GA'],['Ticket médio',brl(tkGA*1e3).replace(' mil',''),'por conversão'],['Atribuição',S.atr==='last'?'Last':'Any','touch']].map(([l,v,s])=>`<div><small>${l}</small><b>${v}</b><span>${s}</span></div>`).join('');
+  $('#ver').style.setProperty('--c',lift>0?'#16a34a':'#dc2626');
+  $('#ver').innerHTML=`<b>${lift>0?'Funcionou.':'Não funcionou.'}</b> Na unidade ${BU[i].n}, quem recebeu converteu <b>${pc(tGA)}</b>, contra <b>${pc(tGC)}</b> do grupo de controle (${lift>0?'+':''}${pc(lift,1)}).`;
+  const F=[['Enviados',m.env],['Recebidos',m.rec],['Abertos',m.ab],['Clicados',m.cl],['Conversões',m.cv]];
+  $('#ffun').innerHTML=F.map(([l,v])=>`<div class="fr" style="--c:${c};grid-template-columns:90px minmax(0,1fr) 90px"><span>${l}</span><div class="bar"><i style="width:${Math.max(1.5,v/m.env*100).toFixed(1)}%"></i></div><span class="v num">${n0(v)}</span></div>`).join('')+`<p class="sub" style="margin-top:10px">Mostrando a primeira unidade selecionada (${BU[i].n}).</p>`;
+  if(window.Chart){const dk=(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';Chart.defaults.color=dk?'#9aa3b2':'#6b7280';Chart.defaults.font.family='Inter, sans-serif';
+   if(ch)ch.destroy();
+   ch=new Chart($('#cgc'),{type:'bar',data:{labels:['Taxa de conversão','Receita por cliente','Ticket médio'],datasets:[{label:'Impactados',data:[100,100,100],backgroundColor:c,raw:[pc(tGA),'R$ '+rGA.toFixed(2).replace('.',','),'R$ '+tkGA.toFixed(2).replace('.',',')]},{label:'Grupo de controle',data:[tGC/tGA*100,rGC/rGA*100,tkGC/tkGA*100],backgroundColor:'#9ca3af',raw:[pc(tGC),'R$ '+rGC.toFixed(2).replace('.',','),'R$ '+tkGC.toFixed(2).replace('.',',')]}]},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{display:false,beginAtZero:true,max:115}},plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{label:t=>` ${t.dataset.label}: ${t.dataset.raw[t.dataIndex]}`}}}}});}
+ }
+}
+draw();
+}
+</script>
+</body>
+</html>

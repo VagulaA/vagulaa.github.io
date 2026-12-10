@@ -10,7 +10,7 @@ Portfólio pessoal de Analista de Dados: sobre, stack técnica, projetos, experi
 - **Análise de crédito Corporate:** relatório de 3 páginas (carteira, balanços, crédito e risco), recriado com dados fictícios ([ver dashboard](https://vagulaa.github.io/capacita/)).
 - **Dashboard de salários na área de dados:** Streamlit, pandas e Plotly ([repositório](https://github.com/VagulaA/Imers-o-Alura-Python)).
 - **Bem-Estar+:** app mobile em React Native, feito como TCC ([repositório](https://github.com/VagulaA/Bem-Estar)).
-- **CRM Analytics:** central de mensuração de jornadas de CRM (BigQuery, SQL).
+- **CRM Analytics:** central de mensuração de jornadas de CRM (BigQuery, SQL); versão demo com dados fictícios ([ver dashboard](https://vagulaa.github.io/crm/)).
 - **Pipeline ETL e dashboard gerencial:** Python, SQL Server, SSIS e Power BI.
 
 ## Tecnologias do site
@@ -23,6 +23,7 @@ HTML, CSS e JavaScript puros, com Three.js para o gráfico 3D da página inicial
 index.html            # portfólio
 garantias/index.html  # dashboard de garantias (dados fictícios)
 capacita/index.html   # dashboard de crédito Corporate (dados fictícios)
+crm/index.html        # CRM Analytics, versão demo (dados fictícios)
 ```
 
 ## Rodar localmente
