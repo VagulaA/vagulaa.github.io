@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corporate · Crédito</title>
+<meta name="claude:search" content="Relatório interativo em vermelho no estilo Power BI para o segmento de grandes empresas, com três páginas: carteira e relacionamento comercial, análise de balanços e estruturação de crédito e risco. Tem filtro de empresa, cartões de indicadores, cascata do resultado, cronograma de dívida, composição de garantias e alertas de covenants. Usa empresas e números fictícios para portfólio.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: relatório de estagiário caprichado — corporativo, vermelho, direto.
+   IDEA: um arquivo do Power BI aberto: faixa de título, filtros, visuais em grade e abas de página no rodapé.
+   PICTURE: cada página abre com seus cartões e o visual principal grande.
+   COLOUR and TYPE: branco e cinza claro, vermelho #c8102e dominante, grafite #1f2937, cinza quente de apoio; noite #140c0d. Inter.
+   LAYOUT: cabeçalho vermelho, filtros, cartões, grade 2x2 de visuais, abas no rodapé. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f4,#140c0d);--pn:light-dark(#fff,#1f1416);--ink:light-dark(#1f2937,#f3e9ea);--soft:light-dark(#6b7280,#b8a7a9);--line:light-dark(#e5e7eb,#3a2a2c);--r:#c8102e;--r2:#e04a5f;--r3:#f2a3ae;--g1:#4b5563;--g2:#9ca3af;--ok:light-dark(#15803d,#4ade80);--bad:light-dark(#c8102e,#ff6b7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1360px;margin:0 auto;padding:0 clamp(10px,2vw,24px) 90px}
+.pn{background:var(--pn);border:1px solid var(--line);border-radius:6px;padding:14px 16px;box-shadow:0 1px 2px rgb(0 0 0/.05)}
+.pn h2{font-size:14px;font-weight:600;margin:0 0 2px}.sub{font-size:12px;color:var(--soft);margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--r);color:#fff}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.top h1{margin:0;font-size:clamp(18px,2.2vw,24px);font-weight:700;letter-spacing:-.01em}
+.top p{margin:2px 0 0;font-size:13px;opacity:.85}
+.tag{font-size:12px;font-weight:600;padding:6px 12px;border-radius:99px;background:rgb(255 255 255/.16);border:1px solid rgb(255 255 255/.3);white-space:nowrap}
+</style>
+<header class="top"><div class="wrap" style="padding-bottom:14px">
+  <div><h1 id="ptitle">Carteira e Relacionamento Comercial</h1><p>Segmento Corporate · grandes empresas · posição dez/2025</p></div>
+  <span class="tag">Dados fictícios · projeto de capacitação</span>
+</div></header>
+
+<div class="wrap">
+<style>
+.fl{display:flex;gap:16px;flex-wrap:wrap;align-items:end;margin:14px 0}
+.fl label{display:block;font-size:12px;font-weight:600;color:var(--soft);margin-bottom:4px}
+select{min-height:38px;font:500 16px Inter,sans-serif;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:var(--pn);color:var(--ink);min-width:220px}
+.fl .hint{font-size:12px;color:var(--soft);margin-left:auto}
+</style>
+<section class="fl" aria-label="Filtros">
+  <div><label for="fe">Grupo econômico</label><select id="fe"></select></div>
+  <div><label for="fr">Regional</label><select id="fr"></select></div>
+  <span class="hint" id="hint">Filtro de grupo econômico usado nas páginas 2 e 3</span>
+</section>
+
+<style>
+.kp{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px;margin-bottom:12px}
+.k{border-top:3px solid var(--r)}
+.k .l{font-size:12px;color:var(--soft);font-weight:500}
+.k .v{font-size:clamp(20px,2.2vw,26px);font-weight:700;margin:2px 0;white-space:nowrap}
+.k .d{font-size:12px}.up{color:var(--ok)}.dn{color:var(--bad)}
+.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gr .w2{grid-column:span 2}
+.ch{position:relative;height:290px}
+.page{display:none}.page.on{display:block}
+@media(max-width:900px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.gr{grid-template-columns:minmax(0,1fr)}.gr .w2{grid-column:auto}}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--soft);font-weight:600;background:light-dark(#fafafa,#241819)}
+.scroll{overflow-x:auto}
+.ck{display:inline-block;width:18px;height:18px;border-radius:4px;background:var(--r);color:#fff;font-size:12px;line-height:18px;text-align:center}
+.nk{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px dashed var(--line)}
+.alerts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.al{border-radius:6px;padding:12px;border:1px solid var(--line);border-left:5px solid var(--ok)}
+.al.br{border-left-color:var(--bad);background:light-dark(#fdecee,#2c1518)}
+.al b{display:block;font-size:12px;color:var(--soft);font-weight:600}
+.al strong{display:block;font-size:22px;margin:2px 0}
+.al span{font-size:12px;font-weight:600}
+@media(max-width:600px){.alerts{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<section class="page on" id="p1">
+  <div class="kp" id="k1"></div>
+  <div class="gr">
+    <div class="pn"><h2>Receita realizada vs. meta por regional</h2><p class="sub">R$ milhões no ano</p><div class="ch"><canvas id="c1a"></canvas></div></div>
+    <div class="pn"><h2>Risco vs. rentabilidade por grupo</h2><p class="sub">Rating interno (1 melhor, 8 pior) × RAROC · tamanho = carteira</p><div class="ch"><canvas id="c1b"></canvas></div></div>
+    <div class="pn w2"><h2>Matriz de cross-sell</h2><p class="sub">Produtos contratados por grupo econômico</p><div class="scroll"><table id="t1"></table></div></div>
+  </div>
+</section>
+
+<section class="page" id="p2">
+  <div class="kp" id="k2" style="--n:6"></div>
+  <div class="gr">
+    <div class="pn"><h2>Da receita bruta ao lucro líquido</h2><p class="sub">DRE do último exercício · R$ milhões</p><div class="ch"><canvas id="c2a"></canvas></div></div>
+    <div class="pn"><h2>EBITDA e margem EBITDA</h2><p class="sub">Últimos 3 exercícios</p><div class="ch"><canvas id="c2b"></canvas></div></div>
+    <div class="pn w2"><h2>Balanço patrimonial · análise vertical e horizontal</h2><p class="sub">R$ milhões · AV sobre o ativo total · AH sobre o exercício anterior</p><div class="scroll"><table id="t2"></table></div></div>
+  </div>
+</section>
+
+<section class="page" id="p3">
+  <div class="kp" id="k3"></div>
+  <div class="gr">
+    <div class="pn w2"><h2>Cronograma de amortização vs. geração de caixa</h2><p class="sub">R$ milhões por ano · dívida de curto e longo prazo × caixa operacional projetado</p><div class="ch"><canvas id="c3a"></canvas></div></div>
+    <div class="pn"><h2>Composição das garantias</h2><p class="sub">Participação no valor total das garantias</p><div class="ch"><canvas id="c3b"></canvas></div></div>
+    <div class="pn"><h2>Covenants financeiros</h2><p class="sub">Alerta em vermelho quando o limite contratual é quebrado</p><div class="alerts" id="al"></div><p class="sub" style="margin-top:12px" id="rec"></p></div>
+  </div>
+</section>
+</div>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:light-dark(#e9e9ea,#0f0809);border-top:1px solid var(--line);display:flex;gap:2px;padding:6px clamp(10px,2vw,24px) 0;overflow-x:auto}
+.tabs button{flex:none;min-height:40px;padding:0 18px;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;background:light-dark(#f6f6f6,#1a1112);color:var(--soft);font:500 14px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--pn);color:var(--r);font-weight:700;box-shadow:inset 0 3px 0 var(--r)}
+</style>
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" aria-selected="true" data-p="p1">1 · Carteira</button>
+  <button role="tab" aria-selected="false" data-p="p2">2 · Balanços</button>
+  <button role="tab" aria-selected="false" data-p="p3">3 · Crédito e risco</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mi=v=>'R$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:0})+' mi';
+const bi=v=>v>=1000?'R$ '+(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:2})+' bi':mi(v);
+const pc=(v,d=1)=>(v*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const x=(v,d=1)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'x';
+const REG=['SP Capital','SP Interior','Sul','Nordeste','Centro-Oeste'];
+/* grupos fictícios: rb receita bruta (mi), g crescimento, mg margem ebitda, dv dívida bruta/ebitda, rt rating */
+const E=[
+ {n:'Alfa Agroindústria S.A.',r:1,rb:4200,g:.09,mg:.17,dv:2.1,rt:3,cart:820,sw:.34,prod:[1,1,1,1,0,1]},
+ {n:'Boreal Logística S.A.',r:0,rb:2650,g:.06,mg:.14,dv:3.4,rt:5,cart:610,sw:.22,prod:[1,1,0,1,1,0]},
+ {n:'Cobalto Energia S.A.',r:2,rb:6100,g:.11,mg:.31,dv:2.7,rt:2,cart:1350,sw:.41,prod:[1,1,1,1,1,1]},
+ {n:'Delta Varejo S.A.',r:0,rb:3800,g:.03,mg:.09,dv:3.9,rt:6,cart:540,sw:.18,prod:[1,0,0,1,1,0]},
+ {n:'Ébano Construtora S.A.',r:3,rb:1900,g:-.02,mg:.12,dv:3.1,rt:5,cart:390,sw:.27,prod:[1,1,0,0,0,1]},
+ {n:'Fênix Têxtil S.A.',r:4,rb:1450,g:.05,mg:.15,dv:1.6,rt:4,cart:280,sw:.30,prod:[1,0,1,1,0,0]},
+ {n:'Gávea Saúde S.A.',r:0,rb:2300,g:.13,mg:.21,dv:1.9,rt:3,cart:470,sw:.25,prod:[1,1,1,0,1,1]}
+];
+const PROD=['Conta garantida','Capital de giro','Derivativos','Folha de pagamento','Câmbio','Seguros'];
+const S={e:2,r:'all',p:'p1'};
+$('#fe').innerHTML=E.map((e,i)=>`<option value="${i}">${esc(e.n)}</option>`).join('');$('#fe').value=S.e;
+$('#fr').innerHTML='<option value="all">Todas</option>'+REG.map((r,i)=>`<option value="${i}">${r}</option>`).join('');
+$('#fe').addEventListener('change',e=>{S.e=+e.target.value;draw()});
+$('#fr').addEventListener('change',e=>{S.r=e.target.value;draw()});
+const TT={p1:'Carteira e Relacionamento Comercial',p2:'Análise de Balanços e Demonstrações',p3:'Estruturação de Crédito e Risco'};
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.p=b.dataset.p;document.querySelectorAll('#tabs button').forEach(t=>t.setAttribute('aria-selected',t===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===S.p));$('#ptitle').textContent=TT[S.p];draw()});
+
+/* demonstrações de 3 exercícios */
+function dre(e){return [2023,2024,2025].map((y,k)=>{const f=Math.pow(1+e.g,k-2);const rb=e.rb*f,ded=rb*.16,rl=rb-ded,cpv=rl*(.62-e.mg*.6),lb=rl-cpv,desp=lb-(rl*(e.mg+(k-1)*.006)),ebitda=lb-desp,da=rl*.035,ebit=ebitda-da,dl=ebitda*(e.dv-(k-2)*.15)*.85,juros=dl*.13,lair=ebit-juros,ir=Math.max(lair,0)*.27,ll=lair-ir;return{y,rb,ded,rl,cpv,lb,desp,ebitda,da,ebit,juros,ir,ll,dl}})}
+function bal(e,d){const nz=(k,j)=>1+(((e.rb*7+k*13+j*29)%11)-5)*.018;return d.map((a,k)=>{const base=a.rl*1.15,cx=base*.38*.28*nz(k,1),rec=base*.38*.42*nz(k,2),est=base*.38*.30*nz(k,3),ac=cx+rec+est,anc=base*.62*nz(k,4),at=ac+anc,pc=at*(.22+e.dv*.025)*nz(k,5),pnc=at*(.18+e.dv*.04)*nz(k,6),pl=at-pc-pnc;return{y:a.y,at,ac,cx,rec,est,anc,pc,pnc,pl}})}
+
+let C={};const mk=(id,cfg)=>{if(C[id])C[id].destroy();C[id]=new Chart($('#'+id),cfg)};
+const dk=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function kp(el,arr){$(el).innerHTML=arr.map(([l,v,d,c])=>`<div class="pn k"><div class="l">${l}</div><div class="v">${v}</div><div class="d ${c||''}">${d||'&nbsp;'}</div></div>`).join('')}
+
+function draw(){
+ const grid=dk()?'#3a2a2c':'#eceef1',tick=dk()?'#b8a7a9':'#6b7280';Chart.defaults.color=tick;Chart.defaults.font.family='Inter, sans-serif';Chart.defaults.font.size=12;Chart.defaults.locale='pt-BR';
+ const sc={grid:{color:grid},border:{display:false}};
+ $('#hint').style.visibility=S.p==='p1'?'visible':'hidden';
+ $('#fe').closest('div').style.opacity=S.p==='p1'?.45:1;$('#fr').closest('div').style.opacity=S.p==='p1'?1:.45;
+ if(S.p==='p1'){
+  const L=E.filter(e=>S.r==='all'||e.r==S.r);
+  const cart=L.reduce((s,e)=>s+e.cart,0),mfb=L.reduce((s,e)=>s+e.cart*(.032+e.rt*.0025),0),serv=L.reduce((s,e)=>s+e.cart*.011*e.prod.reduce((a,b)=>a+b,0)/3,0),sw=L.length?L.reduce((s,e)=>s+e.sw*e.cart,0)/cart:0;
+  $('#k1').style.removeProperty('--n');
+  kp('#k1',[['Volume total da carteira',bi(cart),'▲ 7,8% vs. 2024','up'],['Margem financeira bruta',mi(mfb),'▲ 5,2% vs. 2024','up'],['Receita de serviços',mi(serv),'tarifas, câmbio e mercado de capitais'],['Share of wallet',pc(sw),'participação na dívida total dos grupos']]);
+  const real=REG.map((r,i)=>E.filter(e=>e.r===i).reduce((s,e)=>s+e.cart*.06,0)),meta=REG.map((r,i)=>[60,22,38,25,20][i]);
+  mk('c1a',{type:'bar',data:{labels:REG,datasets:[{label:'Realizado',data:real,backgroundColor:REG.map((r,i)=>S.r==='all'||S.r==i?'#c8102e':'#c8102e55'),borderRadius:3},{label:'Meta',data:meta,backgroundColor:dk()?'#6b5a5c':'#9ca3af',borderRadius:3}]},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:sc},plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${mi(c.parsed.y)}`,afterBody:it=>{const i=it[0].dataIndex;return 'Atingimento: '+pc(real[i]/meta[i],0)}}}}}});
+  mk('c1b',{type:'bubble',data:{datasets:E.map((e,i)=>({label:e.n,data:[{x:e.rt,y:+(9+e.mg*40-e.rt*1.6).toFixed(1),r:Math.sqrt(e.cart)/2.4}],backgroundColor:(S.r==='all'||S.r==e.r)?['#c8102e','#e04a5f','#7f1d1d','#f2a3ae','#4b5563','#9ca3af','#991b1b'][i]+'cc':'#9ca3af44'}))},options:{maintainAspectRatio:false,scales:{x:{...sc,min:0,max:8,title:{display:true,text:'Rating interno'}},y:{...sc,title:{display:true,text:'RAROC (%)'}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: rating ${c.raw.x}, RAROC ${c.raw.y.toLocaleString('pt-BR')}%`}}}}});
+  $('#t1').innerHTML=`<thead><tr><th>Grupo econômico</th>${PROD.map(p=>`<th style="text-align:center">${p}</th>`).join('')}<th>Produtos</th></tr></thead><tbody>${L.map(e=>`<tr><td>${esc(e.n)}</td>${e.prod.map(v=>`<td style="text-align:center">${v?'<span class="ck">✓</span>':'<span class="nk"></span>'}</td>`).join('')}<td><b>${e.prod.reduce((a,b)=>a+b,0)}/6</b></td></tr>`).join('')}</tbody>`;
+ }
+ const e=E[S.e],d=dre(e),b=bal(e,d),a=d[2],p=d[1],bb=b[2];
+ if(S.p==='p2'){
+  const vr=(c,q)=>{const t=c/q-1;return `<span class="${t>=0?'up':'dn'}">${t>=0?'▲':'▼'} ${pc(Math.abs(t))}</span>`};
+  kp('#k2',[['Receita líquida',bi(a.rl),vr(a.rl,p.rl)+' vs. 2024'],['EBITDA',mi(a.ebitda),vr(a.ebitda,p.ebitda)+' vs. 2024'],['Margem EBITDA',pc(a.ebitda/a.rl),''],['Lucro líquido',mi(a.ll),vr(a.ll,p.ll)+' vs. 2024'],['Liquidez corrente',x(bb.ac/bb.pc,2).replace('x',''),bb.ac/bb.pc>=1.2?'<span class="up">acima de 1,2</span>':'<span class="dn">abaixo de 1,2</span>'],['Endividamento geral',pc((bb.pc+bb.pnc)/bb.at),'passivo total / ativo']]);
+  const steps=[['Receita bruta',a.rb],['Deduções',-a.ded],['CPV',-a.cpv],['Despesas operac.',-a.desp],['D&A',-a.da],['Resultado financ.',-a.juros],['IR/CSLL',-a.ir]];
+  let acc=0;const fl=[],col=[];steps.forEach(([n,v],i)=>{if(i===0){fl.push([0,v]);acc=v;col.push('#4b5563')}else{fl.push([acc,acc+v]);acc+=v;col.push('#e04a5f')}});fl.push([0,acc]);col.push('#c8102e');
+  mk('c2a',{type:'bar',data:{labels:[...steps.map(s=>s[0]),'Lucro líquido'],datasets:[{data:fl,backgroundColor:col,borderRadius:2}]},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false},ticks:{maxRotation:40,minRotation:0,autoSkip:false,font:{size:11}}},y:sc},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const[v0,v1]=c.raw;return ' '+mi(v1-v0)}}}}}});
+  mk('c2b',{data:{labels:d.map(r=>r.y),datasets:[{type:'bar',label:'EBITDA (R$ mi)',data:d.map(r=>r.ebitda),backgroundColor:'#c8102e',borderRadius:3,yAxisID:'y'},{type:'line',label:'Margem EBITDA',data:d.map(r=>r.ebitda/r.rl*100),borderColor:dk()?'#f3e9ea':'#1f2937',backgroundColor:dk()?'#f3e9ea':'#1f2937',tension:.3,yAxisID:'y1'}]},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{...sc,beginAtZero:true},y1:{position:'right',grid:{display:false},ticks:{callback:v=>v.toFixed(1).replace('.',',')+'%'}}},plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>c.datasetIndex?` Margem: ${c.parsed.y.toFixed(1).replace('.',',')}%`:' EBITDA: '+mi(c.parsed.y)}}}}});
+  const rows=[['Ativo circulante','ac'],['  Caixa e equivalentes','cx'],['  Contas a receber','rec'],['  Estoques','est'],['Ativo não circulante','anc'],['Ativo total','at'],['Passivo circulante','pc'],['Passivo não circulante','pnc'],['Patrimônio líquido','pl']];
+  $('#t2').innerHTML=`<thead><tr><th>Conta</th>${b.map(r=>`<th>${r.y}</th>`).join('')}<th>AV 2025</th><th>AH 25/24</th></tr></thead><tbody>${rows.map(([n,k])=>{const ah=b[2][k]/b[1][k]-1;return `<tr style="${k==='at'?'font-weight:700':''}"><td>${n.replace(/^  /,'&nbsp;&nbsp;&nbsp;')}</td>${b.map(r=>`<td>${r[k].toLocaleString('pt-BR',{maximumFractionDigits:0})}</td>`).join('')}<td>${pc(b[2][k]/b[2].at)}</td><td class="${ah>=0?'up':'dn'}">${ah>=0?'+':''}${pc(ah)}</td></tr>`}).join('')}</tbody>`;
+ }
+ if(S.p==='p3'){
+  const dl=a.dl,lev=dl/a.ebitda,cob=a.ebitda/a.juros,lim=e.cart*1.35,tom=e.cart,gar=e.cart*(1.05+(.4-e.rt*.05));
+  kp('#k3',[['Dívida líquida / EBITDA',x(lev),lev<=3?'<span class="up">dentro do limite de 3,0x</span>':'<span class="dn">acima do limite de 3,0x</span>'],['Cobertura de juros',x(cob),'EBITDA / despesa financeira'],['Limite tomado',pc(tom/lim,0),`${mi(tom)} de ${mi(lim)} aprovados`],['Cobertura de garantias',pc(gar/tom,0),'valor das garantias / saldo tomado']]);
+  const yrs=[2026,2027,2028,2029,2030],cp=yrs.map((y,i)=>i===0?dl*.28:0),lp=yrs.map((y,i)=>i===0?0:dl*[0,.24,.22,.16,.10][i]),cx=yrs.map((y,i)=>a.ebitda*(.48+i*.03)*Math.pow(1+e.g,i+1));
+  mk('c3a',{data:{labels:yrs,datasets:[{type:'bar',label:'Curto prazo',data:cp,backgroundColor:'#c8102e',stack:'d'},{type:'bar',label:'Longo prazo',data:lp,backgroundColor:'#f2a3ae',stack:'d'},{type:'line',label:'Geração de caixa projetada',data:cx,borderColor:dk()?'#f3e9ea':'#1f2937',backgroundColor:dk()?'#f3e9ea':'#1f2937',tension:.3,borderDash:[6,4]}]},options:{maintainAspectRatio:false,scales:{x:{stacked:true,grid:{display:false}},y:{...sc,stacked:true,beginAtZero:true}},plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{mode:'index',intersect:false,callbacks:{label:c=>` ${c.dataset.label}: ${mi(c.parsed.y)}`}}}}});
+  const g=[.38,.24,.22,.16].map((v,i)=>v+((e.rt+i)%3-1)*.03);
+  mk('c3b',{type:'doughnut',data:{labels:['Recebíveis','Imóveis','Alienação fiduciária','Aval'],datasets:[{data:g,backgroundColor:['#c8102e','#7f1d1d','#e04a5f','#9ca3af'],borderColor:dk()?'#1f1416':'#fff',borderWidth:3}]},options:{maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>` ${c.label}: ${pc(c.parsed/g.reduce((s,v)=>s+v,0),0)}`}}}}});
+  const cv=[['Dív. líquida / EBITDA',x(lev),'máx. 3,0x',lev<=3],['Cobertura de juros',x(cob),'mín. 2,0x',cob>=2],['Liquidez corrente',(bb.ac/bb.pc).toFixed(2).replace('.',','),'mín. 1,2',bb.ac/bb.pc>=1.2]];
+  $('#al').innerHTML=cv.map(([n,v,l,ok])=>`<div class="al ${ok?'':'br'}"><b>${n}</b><strong>${v}</strong><span class="${ok?'up':'dn'}">${ok?'✓ Dentro':'⚠ Quebra'} · ${l}</span></div>`).join('');
+  const br=cv.filter(c=>!c[3]).length;
+  $('#rec').textContent=br?`Atenção: ${br} covenant(s) fora do limite. Recomenda-se reforço de garantias ou waiver antes do comitê.`:'Todos os covenants dentro dos limites contratuais. Proposta apta para defesa em comitê.';
+ }
+}
+if(window.Chart){draw();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,200)});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}
+}
+</script>
+</body>
+</html>
